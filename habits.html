@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Трекер привычек</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0d0d0d;
+      color: #e0e0e0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      color: #fff;
+      text-shadow: 0 0 24px #00ffe7aa;
+    }
+
+    .week-label {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #444;
+      margin-bottom: 28px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── Table ─────────────────────────── */
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: separate;
+      border-spacing: 4px;
+    }
+
+    /* Sticky first column */
+    thead th:first-child,
+    tbody td:first-child,
+    tfoot td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #0d0d0d;
+    }
+
+    thead th {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #555;
+      padding: 6px 4px 10px;
+      text-align: center;
+    }
+
+    thead th:first-child {
+      text-align: left;
+      padding-left: 12px;
+      color: #555;
+    }
+
+    /* Today column header */
+    thead th.today-col {
+      color: #00ffe7;
+      text-shadow: 0 0 10px #00ffe760;
+    }
+
+    /* Habit name cell */
+    td.habit-name {
+      font-size: 0.85rem;
+      padding: 0 16px 0 12px;
+      background: #161616;
+      border-radius: 8px;
+      white-space: nowrap;
+      color: #ccc;
+      height: 52px;
+    }
+
+    td.habit-name .icon {
+      margin-right: 6px;
+    }
+
+    /* Day cells */
+    td.cell {
+      background: #161616;
+      border-radius: 8px;
+      width: 46px;
+      height: 52px;
+      padding: 0;
+      transition: background 0.2s;
+    }
+
+    td.cell:hover {
+      background: #1e1e1e;
+    }
+
+    td.cell.today-col {
+      background: #181818;
+      box-shadow: inset 0 0 0 1px #00ffe718;
+    }
+
+    td.cell.today-col:hover {
+      background: #202020;
+    }
+
+    td.cell.done {
+      background: #0d2e2a;
+      box-shadow: 0 0 8px #00ffe730;
+    }
+
+    td.cell.done.today-col {
+      box-shadow: 0 0 12px #00ffe750, inset 0 0 0 1px #00ffe730;
+    }
+
+    /* ── Checkbox button ────────────────── */
+
+    .check-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 52px;
+      cursor: pointer;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      outline: none;
+      position: relative;
+    }
+
+    /* Keyboard focus — visible only when navigating with Tab */
+    .check-btn:focus-visible .box {
+      box-shadow: 0 0 0 2px #00ffe7, 0 0 12px #00ffe760;
+    }
+
+    .box {
+      width: 26px;
+      height: 26px;
+      border: 2px solid #2a2a2a;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      background: #111;
+    }
+
+    .checkmark {
+      opacity: 0;
+      transform: scale(0) rotate(-20deg);
+      transition: opacity 0.25s cubic-bezier(.34,1.56,.64,1),
+                  transform 0.25s cubic-bezier(.34,1.56,.64,1);
+      color: #00ffe7;
+      font-size: 1rem;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .check-btn.active .box {
+      border-color: #00ffe7;
+      background: #00ffe718;
+      box-shadow: 0 0 10px #00ffe750, inset 0 0 6px #00ffe720;
+    }
+
+    .check-btn.active .checkmark {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    /* Ripple */
+    .check-btn::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      width: 0;
+      height: 0;
+      background: #00ffe728;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.35s ease, height 0.35s ease, opacity 0.35s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .check-btn.ripple::after {
+      width: 54px;
+      height: 54px;
+      opacity: 1;
+    }
+
+    /* ── tfoot progress row ─────────────── */
+
+    tfoot td {
+      background: #121212;
+      border-radius: 8px;
+      padding: 10px 4px;
+      vertical-align: middle;
+    }
+
+    tfoot td:first-child {
+      background: #0d0d0d;
+      padding-left: 12px;
+      font-size: 0.65rem;
+      color: #3a3a3a;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+    }
+
+    tfoot td.today-col {
+      background: #141414;
+      box-shadow: inset 0 0 0 1px #00ffe718;
+    }
+
+    .day-progress-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bar-wrap {
+      width: 80%;
+      height: 5px;
+      background: #222;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #00ffe7, #00b3ff);
+      box-shadow: 0 0 6px #00ffe750;
+      width: 0%;
+      transition: width 0.4s cubic-bezier(.25,.8,.25,1);
+    }
+
+    .bar-pct {
+      font-size: 0.65rem;
+      color: #444;
+      font-weight: 600;
+      line-height: 1;
+      transition: color 0.3s;
+    }
+
+    .bar-pct.full {
+      color: #00ffe7;
+      text-shadow: 0 0 6px #00ffe7;
+    }
+
+    /* ── Total bar ──────────────────────── */
+
+    .total-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #161616;
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .total-row .label {
+      font-size: 0.7rem;
+      color: #555;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .total-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: #1e1e1e;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .total-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #00ffe7, #bf00ff);
+      box-shadow: 0 0 12px #00ffe770;
+      width: 0%;
+      transition: width 0.5s cubic-bezier(.25,.8,.25,1);
+    }
+
+    .total-pct {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #00ffe7;
+      text-shadow: 0 0 10px #00ffe7;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .total-sub {
+      font-size: 0.65rem;
+      color: #383838;
+      margin-top: 8px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ Трекер привычек</h1>
+    <p class="week-label" id="week-label"></p>
+
+    <div class="table-wrapper">
+      <table id="habits-table">
+        <thead>
+          <tr id="header-row">
+            <th>Привычка</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+        <tfoot>
+          <tr id="progress-row">
+            <td>Прогресс</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="total-row">
+      <span class="label">Итого</span>
+      <div class="total-bar-wrap">
+        <div class="total-bar-fill" id="total-bar"></div>
+      </div>
+      <span class="total-pct" id="total-pct">0%</span>
+    </div>
+    <p class="total-sub" id="total-sub"></p>
+  </div>
+
+  <script>
+    const HABITS = [
+      { id: 'water',   label: 'Вода',         icon: '💧' },
+      { id: 'workout', label: 'Зарядка',      icon: '🏃' },
+      { id: 'reading', label: 'Чтение',       icon: '📖' },
+      { id: 'sleep',   label: 'Сон до 23:00', icon: '🌙' },
+      { id: 'sugar',   label: 'Без сахара',   icon: '🚫' },
+    ];
+
+    const DAY_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const DAYS_FULL = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+
+    const STORAGE_KEY = 'habits_tracker_v2';
+
+    // ISO week key, e.g. "2026-W14" — resets state each new week
+    function getWeekKey() {
+      const d = new Date();
+      const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - (tmp.getUTCDay() || 7));
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const week = Math.ceil(((tmp - yearStart) / 86400000 + 1) / 7);
+      return `${tmp.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
+
+    // Monday-based day index: Mon=0 … Sun=6
+    function getTodayIdx() {
+      const dow = new Date().getDay();
+      return dow === 0 ? 6 : dow - 1;
+    }
+
+    const weekKey  = getWeekKey();
+    const todayIdx = getTodayIdx();
+    let state = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(`${STORAGE_KEY}_${weekKey}`);
+        if (raw) state = JSON.parse(raw);
+      } catch {}
+    }
+
+    function saveState() {
+      localStorage.setItem(`${STORAGE_KEY}_${weekKey}`, JSON.stringify(state));
+    }
+
+    function key(habitId, d) {
+      return `${habitId}-${d}`;
+    }
+
+    function buildWeekLabel() {
+      const today = new Date();
+      const dow = today.getDay();
+      const monday = new Date(today);
+      monday.setDate(today.getDate() + (dow === 0 ? -6 : 1 - dow));
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const fmt = d => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+      const wn = weekKey.split('-W')[1];
+      document.getElementById('week-label').textContent =
+        `${fmt(monday)} — ${fmt(sunday)} · неделя ${wn}`;
+    }
+
+    function buildTable() {
+      const headerRow  = document.getElementById('header-row');
+      const tbody      = document.getElementById('table-body');
+      const progressRow = document.getElementById('progress-row');
+
+      // Header: day names
+      DAY_SHORT.forEach((label, d) => {
+        const th = document.createElement('th');
+        th.textContent = label;
+        if (d === todayIdx) th.classList.add('today-col');
+        headerRow.appendChild(th);
+      });
+
+      // Body: habit rows
+      HABITS.forEach(habit => {
+        const tr = document.createElement('tr');
+
+        const nameTd = document.createElement('td');
+        nameTd.className = 'habit-name';
+        const icon = document.createElement('span');
+        icon.className = 'icon';
+        icon.textContent = habit.icon;
+        nameTd.appendChild(icon);
+        nameTd.appendChild(document.createTextNode(habit.label));
+        tr.appendChild(nameTd);
+
+        for (let d = 0; d < 7; d++) {
+          const td = document.createElement('td');
+          td.className = 'cell';
+          if (d === todayIdx) td.classList.add('today-col');
+
+          const btn = document.createElement('button');
+          btn.className = 'check-btn';
+          btn.setAttribute('aria-label', `${habit.label} — ${DAYS_FULL[d]}`);
+          btn.setAttribute('aria-pressed', 'false');
+
+          const box = document.createElement('div');
+          box.className = 'box';
+          const mark = document.createElement('span');
+          mark.className = 'checkmark';
+          mark.textContent = '✓';
+          mark.setAttribute('aria-hidden', 'true');
+          box.appendChild(mark);
+          btn.appendChild(box);
+
+          if (state[key(habit.id, d)]) {
+            btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
+            td.classList.add('done');
+          }
+
+          btn.addEventListener('click', () => toggle(btn, td, habit.id, d));
+          td.appendChild(btn);
+          tr.appendChild(td);
+        }
+
+        tbody.appendChild(tr);
+      });
+
+      // Footer: per-day progress bars
+      for (let d = 0; d < 7; d++) {
+        const td = document.createElement('td');
+        if (d === todayIdx) td.classList.add('today-col');
+
+        const cell = document.createElement('div');
+        cell.className = 'day-progress-cell';
+
+        const barWrap = document.createElement('div');
+        barWrap.className = 'bar-wrap';
+        const barFill = document.createElement('div');
+        barFill.className = 'bar-fill';
+        barFill.id = `bar-${d}`;
+        barWrap.appendChild(barFill);
+
+        const pct = document.createElement('span');
+        pct.className = 'bar-pct';
+        pct.id = `pct-${d}`;
+        pct.textContent = '0%';
+
+        cell.appendChild(barWrap);
+        cell.appendChild(pct);
+        td.appendChild(cell);
+        progressRow.appendChild(td);
+      }
+    }
+
+    function toggle(btn, td, habitId, dayIdx) {
+      const k = key(habitId, dayIdx);
+      if (state[k]) {
+        delete state[k]; // не накапливаем false-значения
+      } else {
+        state[k] = true;
+      }
+      saveState();
+
+      const isActive = !!state[k];
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+      td.classList.toggle('done', isActive);
+
+      btn.classList.remove('ripple');
+      void btn.offsetWidth; // reflow для перезапуска анимации
+      btn.classList.add('ripple');
+      setTimeout(() => btn.classList.remove('ripple'), 380);
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      let totalDone = 0;
+
+      for (let d = 0; d < 7; d++) {
+        let done = 0;
+        HABITS.forEach(h => { if (state[key(h.id, d)]) done++; });
+
+        // В итог считаем только прошедшие дни + сегодня
+        if (d <= todayIdx) totalDone += done;
+
+        const pct = Math.round((done / HABITS.length) * 100);
+        document.getElementById(`bar-${d}`).style.width = pct + '%';
+        const pctEl = document.getElementById(`pct-${d}`);
+        pctEl.textContent = pct + '%';
+        pctEl.className = 'bar-pct' + (pct === 100 ? ' full' : '');
+      }
+
+      const daysElapsed = todayIdx + 1;
+      const possible    = HABITS.length * daysElapsed;
+      const totalPct    = Math.round((totalDone / possible) * 100);
+
+      document.getElementById('total-bar').style.width = totalPct + '%';
+      document.getElementById('total-pct').textContent  = totalPct + '%';
+      document.getElementById('total-sub').textContent  =
+        `${totalDone} из ${possible} возможных · прошло ${daysElapsed} ${dayWord(daysElapsed)}`;
+    }
+
+    function dayWord(n) {
+      if (n === 1) return 'день';
+      if (n <= 4)  return 'дня';
+      return 'дней';
+    }
+
+    loadState();
+    buildWeekLabel();
+    buildTable();
+    updateProgress();
+  </script>
+</body>
+</html>

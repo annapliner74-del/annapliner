@@ -1,0 +1,365 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анна Плинер — ИП</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5c842 0%, #e8a500 40%, #ffd700 70%, #b8860b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  padding: 20px;
+}
+
+.card {
+  background: linear-gradient(160deg, #fffbe6 0%, #fff8d0 50%, #fef3a0 100%);
+  border-radius: 24px;
+  padding: 48px 40px 40px;
+  max-width: 480px;
+  width: 100%;
+  box-shadow:
+    0 8px 32px rgba(180,120,0,0.25),
+    0 2px 8px rgba(180,120,0,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  border: 1px solid rgba(218,165,32,0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(218,165,32,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.photo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.photo-ring {
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, #f5c842, #b8860b, #ffd700, #8b6914);
+  box-shadow: 0 4px 20px rgba(180,120,0,0.4);
+}
+
+.photo-ring img {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fffbe6;
+  display: block;
+}
+
+.name {
+  text-align: center;
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  font-weight: bold;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #8b4513 0%, #b8860b 25%, #daa520 50%, #f5c842 75%, #8b6914 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  line-height: 1.15;
+}
+
+.divider {
+  width: 60px; height: 3px;
+  background: linear-gradient(90deg, transparent, #daa520, transparent);
+  margin: 12px auto 16px;
+  border-radius: 2px;
+}
+
+.title {
+  text-align: center;
+  font-size: 1rem;
+  color: #7a5c00;
+  font-style: italic;
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+.business {
+  text-align: center;
+  font-size: 1.05rem;
+  color: #5a4000;
+  font-weight: 600;
+  margin-bottom: 28px;
+  letter-spacing: 0.3px;
+}
+
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,215,0,0.15);
+  border: 1px solid rgba(218,165,32,0.3);
+  border-radius: 12px;
+  padding: 10px 16px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.contact-item:hover {
+  background: rgba(255,215,0,0.35);
+  border-color: #daa520;
+  transform: translateX(4px);
+  box-shadow: 0 2px 12px rgba(180,120,0,0.2);
+}
+
+.contact-text {
+  font-size: 0.95rem;
+  color: #5a4000;
+  font-weight: 500;
+}
+
+.socials-label {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #9a7800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.socials {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.social-btn {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,215,0,0.2);
+  border: 2px solid rgba(218,165,32,0.4);
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.social-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f5c842, #daa520);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.social-btn:hover {
+  transform: translateY(-6px) scale(1.12);
+  border-color: #daa520;
+  box-shadow: 0 8px 24px rgba(180,120,0,0.35);
+}
+
+.social-btn:hover::before { opacity: 1; }
+
+.social-btn svg {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.social-btn:hover svg { transform: scale(1.1); }
+
+.social-btn .tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #5a4000;
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  font-family: Georgia, serif;
+  z-index: 10;
+}
+
+.social-btn:hover .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.btn-contact {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e8a500 0%, #daa520 50%, #b8860b 100%);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 16px rgba(180,120,0,0.4);
+  text-decoration: none;
+  text-align: center;
+}
+
+.btn-contact::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: -100%;
+  width: 60px; height: 100%;
+  background: rgba(255,255,255,0.3);
+  transform: skewX(-20deg) translateY(-50%);
+  animation: shine 2.5s infinite;
+}
+
+@keyframes shine {
+  0%   { left: -100%; }
+  60%  { left: 130%; }
+  100% { left: 130%; }
+}
+
+.btn-contact:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(180,120,0,0.55);
+  background: linear-gradient(135deg, #f5c842 0%, #e8a500 50%, #c8960c 100%);
+}
+
+.btn-contact:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(180,120,0,0.3);
+}
+
+.online-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: #4caf50;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  animation: pulse-dot 1.8s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.6); }
+  50%       { box-shadow: 0 0 0 6px rgba(76,175,80,0); }
+}
+
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 0.75rem;
+  color: #b8960a;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 500px) {
+  .card { padding: 36px 24px 32px; border-radius: 20px; }
+  .photo-ring { width: 110px; height: 110px; }
+  .name { font-size: clamp(1.7rem, 7vw, 2.2rem); }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="photo-wrap">
+    <div class="photo-ring">
+      <img src="IMG_9798.jpeg" alt="Анна Плинер">
+    </div>
+  </div>
+
+  <h1 class="name">Анна Плинер</h1>
+  <div class="divider"></div>
+  <p class="title">Индивидуальный предприниматель</p>
+  <p class="business">&#127838; Производство хлебобулочных изделий</p>
+
+  <div class="contacts">
+    <a class="contact-item" href="tel:+79523151548">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="12" fill="rgba(218,165,32,0.25)"/>
+        <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z" fill="#b8860b"/>
+      </svg>
+      <span class="contact-text">+7 952 315-15-48</span>
+    </a>
+  </div>
+
+  <p class="socials-label">Мы в соцсетях</p>
+  <div class="socials">
+
+    <a class="social-btn" href="https://vk.com/pekdoma" target="_blank">
+      <span class="tooltip">ВК @pekdoma</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.585-1.496c.598-.19 1.365 1.26 2.179 1.815.614.422 1.08.33 1.08.33l2.17-.03s1.135-.07.597-1.105c-.044-.08-.312-.66-1.606-1.87-1.356-1.267-1.174-1.062.459-3.254.996-1.328 1.394-2.14 1.269-2.487-.118-.33-.849-.243-.849-.243l-2.44.015s-.18-.025-.315.056c-.132.079-.217.264-.217.264s-.386 1.029-.9 1.904c-1.085 1.84-1.518 1.938-1.695 1.822-.412-.266-.309-1.072-.309-1.644 0-1.788.271-2.532-.527-2.73-.265-.064-.46-.106-1.138-.113-.87-.009-1.606.003-2.022.207-.277.135-.49.437-.36.454.16.02.522.098.715.36.248.34.24 1.103.24 1.103s.143 2.104-.333 2.363c-.327.176-.775-.183-1.737-1.827-.493-.854-.866-1.8-.866-1.8s-.072-.176-.202-.271c-.158-.115-.378-.151-.378-.151l-2.32.015s-.347.01-.474.161c-.113.134-.009.41-.009.41s1.818 4.25 3.875 6.395c1.886 1.97 4.03 1.84 4.03 1.84h.972z" fill="#b8860b"/>
+      </svg>
+    </a>
+
+    <a class="social-btn" href="https://wa.me/79523151548" target="_blank">
+      <span class="tooltip">WhatsApp</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.89.524 3.655 1.435 5.165L2 22l4.978-1.404A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm-1.607 14.522c-.836-.227-2.519-1.082-3.55-2.96-.557-1.01-.557-2.11.002-3.058.28-.473.673-.722 1.077-.722.137 0 .27.014.388.04.29.067.493.275.62.604l.456 1.2c.12.315.04.673-.21.926l-.302.323c-.09.096-.105.242-.04.358.285.502.893 1.17 1.524 1.582.143.092.328.08.457-.03l.315-.27c.256-.22.61-.278.922-.148l1.22.5c.329.134.53.46.488.804-.1.816-.87 1.43-1.777 1.43a2.6 2.6 0 01-.59-.069z" fill="#b8860b"/>
+      </svg>
+    </a>
+
+    <a class="social-btn" href="https://t.me/+79523151548" target="_blank">
+      <span class="tooltip">Telegram</span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.93 6.77l-1.68 7.93c-.13.58-.46.72-.93.45l-2.56-1.89-1.24 1.19c-.14.14-.25.25-.51.25l.18-2.6 4.7-4.25c.2-.18-.04-.28-.32-.1L7.8 13.85 5.27 13.1c-.56-.18-.57-.56.12-.82l8.73-3.37c.46-.17.87.11.81.86z" fill="#b8860b"/>
+      </svg>
+    </a>
+
+  </div>
+
+  <a class="btn-contact" href="tel:+79523151548">
+    <span class="online-dot"></span>Написать мне
+  </a>
+
+  <p class="footer">&#10022; &nbsp; Домашняя выпечка с любовью &nbsp; &#10022;</p>
+</div>
+
+</body>
+</html>
